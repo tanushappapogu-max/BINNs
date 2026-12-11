@@ -1,13 +1,12 @@
 <div align="center">
 
-<p><img src="docs/assets/binns-logo.svg" width="380" alt="BINNs project logo"></p>
+<p>
+  <img src="docs/assets/healthintel-logo.png" width="420" alt="HealthIntel logo">
+</p>
 
 <h1>Biologically Informed Neural Networks for Tumor Growth Modeling</h1>
 
 <p><strong>Postoperative glioblastoma forecasting &amp; learning reaction–diffusion dynamics</strong></p>
-
-<p>Tanush Appapogu</p>
-<p><strong>HealthIntel</strong> · Research internship</p>
 
 <p>
   <a href="docs/results.md"><img src="https://img.shields.io/badge/Research-Results-176B87" alt="Research results"></a>
