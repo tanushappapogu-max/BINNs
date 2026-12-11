@@ -1,7 +1,7 @@
 <div align="center">
 
 <p>
-  <img src="docs/assets/healthintel-logo.png" width="420" alt="HealthIntel logo">
+  <img src="docs/assets/healthintellogo.png" width="420" alt="HealthIntel logo">
 </p>
 
 <h1>Biologically Informed Neural Networks for Tumor Growth Modeling</h1>
