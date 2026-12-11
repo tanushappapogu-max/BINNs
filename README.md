@@ -1,23 +1,94 @@
-# BINNs
+<div align="center">
 
-**Teaching a neural network the physics of tumor growth to forecast where glioblastoma returns after surgery.**
+<p><img src="docs/assets/binns-logo.svg" width="380" alt="BINNs project logo"></p>
 
-![License](https://img.shields.io/badge/License-MIT-brightgreen)
-![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)
-![NumPy](https://img.shields.io/badge/NumPy-013243?logo=numpy&logoColor=white)
-![SciPy](https://img.shields.io/badge/SciPy-8CAAE6?logo=scipy&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-178%20passing-brightgreen)
+<h1>Biologically Informed Neural Networks for Tumor Growth Modeling</h1>
 
-Glioblastoma returns in nearly every patient after surgery, most often within a few centimeters of where it was removed. BINNs forecasts that regrowth by pairing a biological reaction-diffusion model of tumor spread with physics-informed neural networks (PINNs), so the network learns from imaging while staying constrained by the equations of cell migration, proliferation, and treatment response.
+<p><strong>Postoperative glioblastoma forecasting &amp; learning reaction–diffusion dynamics</strong></p>
 
-The model represents tumor cells as a continuous density field that evolves across space and time. It learns from early scans while the governing physics keeps its predictions biologically plausible. The system is validated against known synthetic ground truth and a two-dimensional longitudinal MRI pilot.
+<p>Tanush Appapogu</p>
+<p><strong>HealthIntel</strong> · Research internship</p>
 
-_Developed by Tanush Appapogu during a research internship at HealthIntel._
+<p>
+  <a href="docs/results.md"><img src="https://img.shields.io/badge/Research-Results-176B87" alt="Research results"></a>
+  <a href="STATUS.md"><img src="https://img.shields.io/badge/Project-Paused-64748B" alt="Project status: paused"></a>
+  <a href="#research-pipeline"><img src="https://img.shields.io/badge/Methods-Reaction--Diffusion-0F766E" alt="Reaction-diffusion methods"></a>
+  <a href="#citation"><img src="https://img.shields.io/badge/Cite-Software-555555" alt="Cite this software"></a>
+</p>
+
+<p>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.11%E2%80%933.13-3776AB?logo=python&amp;logoColor=white" alt="Python 3.11 to 3.13"></a>
+  <a href="https://pytorch.org/"><img src="https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&amp;logoColor=white" alt="PyTorch"></a>
+  <a href="https://numpy.org/"><img src="https://img.shields.io/badge/NumPy-013243?logo=numpy&amp;logoColor=white" alt="NumPy"></a>
+  <a href="https://scipy.org/"><img src="https://img.shields.io/badge/SciPy-8CAAE6?logo=scipy&amp;logoColor=white" alt="SciPy"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green" alt="MIT license"></a>
+</p>
+
+<p>
+  <a href="#clinical-forecasting-results"><img src="https://img.shields.io/badge/Clinical_Cohort-115_patients-176B87?style=flat-square" alt="115 patients"></a>
+  <a href="#clinical-forecasting-results"><img src="https://img.shields.io/badge/Held--out_Test-17_patients-176B87?style=flat-square" alt="17 held-out patients"></a>
+  <a href="STATUS.md"><img src="https://img.shields.io/badge/Tests_at_shelving-178_passing-0F766E?style=flat-square" alt="178 tests passing at time of shelving"></a>
+</p>
+
+<p>
+  <a href="#research-pipeline">Pipeline</a> ·
+  <a href="#clinical-forecasting-results">Results</a> ·
+  <a href="#binn-term-learning">BINNs</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#repository-guide">Repository</a> ·
+  <a href="#citation">Citation</a>
+</p>
+
+</div>
+
+## Introduction
+
+Can a neural network forecast how glioblastoma evolves after surgery while remaining constrained by the biology of cell migration, proliferation and treatment response? And can the underlying reaction and diffusion laws themselves be learned from density observations?
+
+This repository contains two related research directions: a physics-informed clinical forecaster for postoperative glioblastoma and biologically informed neural networks (BINNs) for learning reaction–diffusion terms from synthetic data. The clinical work compares forecasts against persistence (copying the last observed tumor mask forward), rather than treating raw overlap scores as evidence of predictive skill.
+
+The project is currently paused; the code and documented experiments are retained for reproducibility and possible continuation. See the [project status](STATUS.md).
+
+## Research pipeline
+
+<p align="center">
+  <a href="docs/assets/research-pipeline.svg"><img src="docs/assets/research-pipeline.svg" width="100%" alt="Two research tracks: clinical MRI and treatment inputs to a 3D CNN, Fisher–KPP rollout and held-out comparison with persistence; synthetic density fields to BINN diffusion and reaction functions, PDE constraints and recovery evaluation."></a>
+</p>
+
+Conceptual overview of the two research tracks (not a patient image or a measured result).
+
+## Clinical forecasting results
+
+The MU-Glioma-Post study uses patient-disjoint training, model-selection and final-test sets. A 3D CNN estimates reaction–diffusion parameters and a differentiable Fisher–KPP solver evolves the source tumor density to forecast the next scan.
+
+| Cohort | Patients | Consecutive-scan transitions |
+| --- | ---: | ---: |
+| Training | 81 | 208 |
+| Model selection | 17 | 39 |
+| Final test | 17 | 35 |
+| **Total** | **115** | **282** |
+
+| Final-test measure | Reported result |
+| --- | ---: |
+| Dice skill over persistence | +0.0129 |
+| Transitions beating persistence | 23 / 35 |
+| Patients beating persistence | 12 / 17 |
+| Patient-clustered Wilcoxon p-value | 0.026 |
+| Newly appearing tumor-region Dice | 0.256 |
+
+The held-out gain is modest. The study also identifies an inverse association between log scan interval and observed change (Pearson r = −0.285), consistent with length-biased surveillance. On model selection, forcing true-interval integration reduced skill relative to the time-blind variant. The timing finding remains single-cohort evidence; the final test covers one selected configuration.
+
+See [full results and limitations](docs/results.md) and the [project status](STATUS.md).
+
+## BINN term learning
+
+A separate synthetic-data experiment learns density-dependent diffusion D(u) and reaction R(u) as neural networks, constrained by the reaction–diffusion PDE. The [project status](STATUS.md) reports solution R² > 0.99 and growth-term correlation > 0.85, alongside limited diffusion identifiability. These are synthetic experiments, not clinical validation.
+
+Implementation: [binn.py](src/gbm_pinn/binn.py) · [BINN tests](tests/test_binn.py).
 
 ## What we are building
 
-The project is being developed as a pipeline with four main parts:
+The original synthetic and cavity-aware PINN pipeline has four main parts:
 
 1. A numerical simulator that generates tumor growth from known biological parameters.
 2. A PINN that learns tumor evolution from early observations and the governing equation.
@@ -120,7 +191,7 @@ The result includes:
 - data, physics, boundary, and interface losses;
 - resolved execution device, training time, and CUDA peak memory when available.
 
-## Repository layout
+## Repository guide
 
 ```text
 src/gbm_pinn/
@@ -137,6 +208,9 @@ src/gbm_pinn/
   clinical_3d_experiment.py  Full-volume 3D PINN pilot
   mechanistic_forecast.py  Last-observation-anchored 3D rollout
   experiment.py   End-to-end synthetic forecast experiment
+  binn.py         Learn density-dependent reaction and diffusion terms
+  unet_forecaster.py  Clinical CNN / PDE forecaster
+  multicompartment*.py  Multi-compartment tumor modeling
 
 scripts/
   run_synthetic_forecast.py
@@ -148,7 +222,16 @@ tests/
   Unit and integration tests for equations, solvers, PINNs, tissue, cavities, and experiments
 ```
 
-## Installation
+## Quick start
+
+```bash
+git clone https://github.com/tanushappapogu-max/BINNs.git
+cd BINNs
+uv sync --extra dev
+uv run pytest -q
+```
+
+### Installation
 
 Python 3.11 through 3.13 is supported. Python 3.12 is recommended.
 
@@ -265,11 +348,25 @@ uv run python scripts/run_mechanistic_forecast.py /path/to/PatientID_XXXX \
 
 ## Current scope
 
-The clinical runner is a research experiment, not a diagnostic or treatment-planning tool.
+The clinical runner is a research experiment, not a diagnostic or treatment-planning tool. The held-out clinical gain is small, the timing finding needs independent replication, and synthetic term recovery does not establish clinical validity. See [results](docs/results.md) and [status](STATUS.md). No peer-reviewed publication or conference acceptance is asserted here.
 
 ## Authors and affiliation
 
 Developed by Tanush Appapogu during a research internship at HealthIntel.
+
+## Citation
+
+If using this repository, cite the software and record the exact commit used. This is a software citation, not a proceedings citation.
+
+```bibtex
+@misc{appapogu2026binns,
+  author = {Appapogu, Tanush},
+  title  = {{BINNs}: Biologically Informed Neural Networks for Tumor Growth Modeling},
+  year   = {2026},
+  howpublished = {GitHub repository},
+  url    = {https://github.com/tanushappapogu-max/BINNs}
+}
+```
 
 ## License
 
